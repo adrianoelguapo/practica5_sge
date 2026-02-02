@@ -1,0 +1,1092 @@
+\documentclass[12pt]{article}
+\usepackage[spanish]{babel}
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+\usepackage{tabularx}
+\usepackage{fancyvrb}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage[T1]{fontenc}
+\renewcommand*\familydefault{\sfdefault}
+\usepackage{librefranklin}
+
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}
+\onehalfspacing
+
+\begin{document}
+
+\begin{titlepage}
+
+    \centering
+    \vspace*{1 cm}
+    \Huge
+    \textbf{Práctica 5}
+
+    \vspace{0.5 cm}
+    \Large
+    Sistemas de Gestión Empresarial
+
+    \vspace{5.5 cm}
+    \textbf{Adrián Condines Celada}
+
+    \vspace{0.8 cm}    
+    \normalsize
+    Aula Estudio\\
+
+    \vspace{0.8 cm}
+    2º Ciclo Superior - Desarrollo de Aplicaciones Multiplataforma\\
+
+    \vspace{0.8 cm}
+    Curso 2025 - 2026
+
+\end{titlepage}
+
+\justify
+\tableofcontents
+\newpage
+
+\justify
+\section{PASO PREVIO}
+
+\justify
+Antes de comenzar con la práctica, se clonará el repositorio que contiene los módulos de ejemplo que serán necesarios para la realización de las actividades. Para ello se abrirá una terminal en el directorio en el que se desea clonar el repositorio y se ejecutará el siguiente comando: \newline
+
+\centering
+\texttt{git clone https://github.com/sergarb1/OdooModulosEjemplos}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/101.png}
+
+\end{figure}
+
+\justify
+Una vez clonado el repositorio, se comprobará que en él se encuentran los directorios que contienen los módulos que se necesitan para realizar la práctica y para ello se ejecutará el siguiente comando en la terminal. \newline
+
+\centering
+\texttt{dir OdooModulosEjemplos}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/102.png}
+
+\end{figure}
+
+
+\newpage
+
+\justify
+\section{ACTIVIDAD 1}
+
+\justify
+Para esta actividad se trabajará sobre el directorio \textbf{EJ07-LigaFutbol} del repositorio clonado previamente.
+
+\subsection{Reglas de Puntuación}
+
+\justify
+El primer apartado de esta actividad constará de modificar la lógica de puntiación de partidos para que los partidos con 4 o más goles de diferencia otorguen \textbf{4 puntos al ganador} y resten \textbf{1 punto al perdedor}.
+
+\justify
+Este apartado se ha planteado de la siguiente manera:
+
+\begin{itemize}
+
+    \item Se añadirá el atributo \textbf{puntos\_bonus} al modelo del equipo \texttt{(models/liga\_equipo.py)} y también se modifica su método \textbf{\_compute\_puntos} para que tenga en cuenta los puntos de bonificación a la hora del reparto de puntos.
+    \item Se modificará el método \textbf{actualizoRegistrosEquipo()} del modelo del partido \texttt{(models/liga\_partido.py)} para que se calcule la diferencia de goles entre los equipos y a la hora de sumar una victoria o una derrota, se sumará un punto a los \textbf{puntos\_bonus} si se gana de cuatro goles o más (como una victoria de por sí ya da tres puntos, solo se suma uno más) y se restará un punto si se pierde por cuatro goles o más.
+
+\end{itemize}
+
+\newpage
+
+\justify
+Como se ha comentado previamente, se ha añadido el atributo \textbf{puntos\_bonus} al modelo del equipo \texttt{(models/liga\_equipo.py)} y también se ha modificado su método \textbf{\_compute\_puntos} para que tenga en cuenta los puntos de bonificación a la hora del reparto de puntos.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/201.png}
+
+\end{figure}
+
+\justify
+El siguiente paso es modificar el método \textbf{actualizoRegistrosEquipo()} del modelo del partido \texttt{(models/liga\_partido.py)}. Lo primero que se hará será añadir el campo \textbf{puntos\_bonus} con valor a 0 para que se tenga en cuenta para el cálculo de la clasificación.
+
+\newpage
+
+\justify
+Una vez hecho eso se modificará el bucle que recorre todos los partidos y todos los equipos, añadiéndole un condicional a en el que si pierde por cuatro goles o más se le resta un \textbf{punto\_bonus} y si gana por cuatro goles o más, se le suma un \textbf{punto\_bonus}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=14cm]{images/202.png}
+
+\end{figure}
+
+\justify
+Se debe de realizar la misma modificación para cuando el equipo juega de visitante.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=14cm]{images/203.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Para probar esta modificación, primero se debe mover el módulo al contenedor de Odoo y para ello se debe de ejecutar este comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_módulo> <contenedor\_odoo>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=14cm]{images/204.png}
+
+\end{figure}
+
+\justify
+El siguiente paso es volver al \textbf{Panel de Aplicaciones de Odoo} con el \textbf{Modo Desarrollador} activado y \textbf{Actualizar la Lista de Aplicaciones}. Una vez hecho se deben de eliminar los filtros y se debe de buscar el módulo. Una vez encontrado se debe de pulsar en el botón lila de \textbf{Activar} para activar el módulo.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/205.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Se han creado varios equipos para realizar pruebas sobre las modificaciones realizadas tanto en este apartado como en los siguientes.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/206.png}
+
+\end{figure}
+
+\justify
+Ya en la vista del módulo de la liga de fútbol, el primer paso para probar la modificación de este apartado es crear un partido entre dos equipos que resulten en una victoria de uno de los equipos por cuatro goles o más de diferencia.
+
+\justify
+Para ello el primer paso es crear ese partido en el menú superior de la interfaz se debe seleccionar la opción \textbf{Partidos de la liga} y una vez en ella se debe de pulsar sobre el botón de \textbf{Nuevo}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/207.png}
+
+\end{figure}
+
+\justify
+Se debe de completar el formulario para la creación del partido cumpliendo con la condición mencionada anteriormente. Una vez completo el formulario, se debe de pulsar sobre el botón con forma de nube para guardar el partido.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/208.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Una vez guardado el partido, se debe seleccionar la opción \textbf{Clasificación} en el menú superior de la interfaz y como se puede comprobar, el equipo que ha ganado tiene cuatro puntos y el equipo que ha perdido tiene menos un punto.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/209.png}
+
+\end{figure}
+
+\newpage
+
+\subsection{Botones para alterar goles}
+
+\justify
+El segundo apartado de esta actividad constará de añadir botones en la vista de los partidos para sumar dos goles a todos los equipos que juegan de local y para sumar dos goles a todos los equipos que juegan de visitante. Tras esto la clasificación se debe recalcular.
+
+\justify
+El primer paso para realizar la modificación de este apartado es crear los métodos en el modelo del partido \texttt{(models/liga\_partido.py)} que se encarguen de hacer los cálculos necesarios para sumar los goles a los equipos.
+
+\justify
+EL primer método a crear será para sumar los goles a los equipos que juegan de local y para ello el primer paso será obtener los partidos y guardarlos en una lista. Una vez obtenidos los partidos, se debe de recorrer la lista y a cada partido se le sumarán dos goles al equipo local.
+
+\justify
+Ya hecho el cálculo, se debe de recalcular la clasificación llamando al método \textbf{actualizoRegistrosEquipo()} y una vez recalculada la clasificación también se recargará la vista.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/210.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Se debe de repetir el proceso anterior para sumar los goles a los equipos que juegan de visitante.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/211.png}
+
+\end{figure}
+
+\justify
+Una vez modificado el modelo del partido y añadida la lógica que activarán los botones, es momento de añadir esos mismos botones a la interfaz y para ello se modificará la vista de tipo \textbf{List} de la vista de partidos \texttt{(views/liga\_partido.xml)}.
+
+\newpage
+
+\justify
+Para añadir los botones, se utilizarán dos etiquetas \textbf{button}. En el atributo \textbf{name} de cada botón, se debe de referenciar a su método correspondiente y en su atributo \textbf{string} se debe de definir el texto del botón.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/212.png}
+
+\end{figure}
+
+\justify
+Para probar esta modificación, se debe de copiar el módulo del equipo local al contenedor de Odoo y para ello se ejecutará el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_módulo> <nombre\_contenedor>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/213.png}
+
+\end{figure}
+
+\justify
+Una vez copiado el módulo al contenedor de Odoo, se debe de \textbf{Actualizar la lista de Aplicaciones} y una vez hecho se debe de pulsar sobre la opción \textbf{Partidos de la liga} para acceder a la vista de los partidos.
+
+\newpage
+
+\justify
+Una vez en la vista de los partidos se debe escoger la vista de tipo \textbf{List} y como se puede apreciar en la imagen, los botones ya aparecen.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/214.png}
+
+\end{figure}
+
+\justify
+Para este ejemplo en el que solo hay un partido creado, le voy a dar al botón de dar dos goles a los equipos visitantes y como se puede ver en la imagen el resultado del partido también se ha modificado.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/215.png}
+
+\end{figure}
+
+\justify
+La clasificación también se ha modificado, ya que ahora la diferencia de goles es de menos de cuatro entonces el primero ya no tiene cuatro puntos sino tres y el equipo perdedor se queda en cero en lugar de quedarse en negativo.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/216.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+\subsection{WebController que elimina empates}
+
+\justify
+El tercer apartado de esta actividad constará de la creación de un WebController que permita eliminar los partidos que hayan terminado en empate, también devolviendo el número de partidos eliminados.
+
+\justify
+El archivo a modificar en este apartado sera el archivo \texttt{controller/main.py}. A este archivo se le añade el método \textbf{eliminar\_empates()}, el cual recibe todos los archivos y filtra los empates utilizando una función lambda para hacer la comparación entre los goles que ha metido el equipo local con los goles que ha metido el equipo visitante \texttt{(si estos valores coinciden, es un empate)}.
+
+\justify
+Una vez filtrados los empates, se cuenta el numero de empates encontrados y posteriormente se eliminan los registros. Una vez eliminados se envía un mensaje en el que se informa al usuario de la cuenta empates eliminados.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/217.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Para hacer esta prueba se han creado dos partidos que han terminado en empate.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/218.png}
+
+\end{figure}
+
+\justify
+Una vez creados los partidos que se van a eliminar, se debe de copiar de nuevo el módulo al contenedor de Odoo y para ello se ejecutará el siguiente comando:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/219.png}
+
+\end{figure}
+
+\justify
+Ya copiado y actualizado el módulo, se debe de acceder a la URL definida en el archivo \texttt{controllers/main.py} que en este caso es \textbf{/eliminarempates}. Como se puede ver en la imagen se nos informa de que los dos partidos con resultado de empate se han eliminado.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/220.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+En la vista de partidos ya no aparecen los partidos eliminados.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/221.png}
+
+\end{figure}
+
+\newpage
+
+\subsection{Informes PDF}
+
+\justify
+El cuarto apartado de esta actividad constará implementar la funcionalidad de poder generar informes PDF que muestren los \textbf{Datos del Partido}, el \textbf{Resultado}, los \textbf{Equipos que se enfrentan} y demás datos.
+
+\justify
+Para realizar la modificación de este apartado se ha creado un nuevo nuevo archivo \textbf{xml} en el directorio \textbf{reports} del módulo. En este directorio, se creará el archivo \textbf{liga\_partido\_report.xml} y estará compuesto de una \textbf{Plantilla QWeb} para definir su estructura. Esta estructura consta de las siguientes partes.
+
+\justify
+La primera sección de la plantilla es el título del informe, que simplemente es una etiqueta \textbf{h2} con el texto \textbf{Informe de Partido}.
+
+\justify
+La segunda sección es la información del equipo local, que consta de una etiqueta \textbf{h3} para definir el titulo de la sección y dos párrafos que incluyen el \textbf{Nombre} del equipo y sus \textbf{Goles} marcados. El valor del nombre del equipo de sus goles recuperados se recupera haciendo referencia a los campos \textbf{equipo\_casa} y \textbf{goles\_casa} de ese objeto del modelo \textbf{liga\_partido.py}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=14cm]{images/222.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+La tercera sección será la información del equipo visitante, y tiene la misma estructura que la sección anterior. Lo único que hay que modificar es el contenido del título y las referencias para apuntar a los campos \textbf{equipo\_fuera} y \textbf{goles\_fuera} para obtener los datos del equipo visitante.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/223.png}
+
+\end{figure}
+
+\justify
+La cuarta sección será la que mostrará el resultado del partido y para ello el primer paso es definir el título de la sección con una etiqueta \textbf{h3}. 
+
+\newpage
+
+\justify
+Utilizando una etiqueta \textbf{p} con la fuente aumentada y una etiqueta \textbf{strong} para poner el texto en negrita, se envolverán cuatro elementos \textbf{span} que apuntan a los siguientes campos del objeto \textbf{liga\_partido}:
+
+\begin{itemize}
+
+    \item \textbf{equipo\_casa}: Equipo local.
+    \item \textbf{goles\_casa}: Goles marcados por el equipo local.
+    \item \textbf{goles\_fuera}: Goles marcados por el equipo visitante.
+    \item \textbf{equipo\_fuera}: Equipo visitante.
+
+\end{itemize}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/224.png}
+
+\end{figure}
+
+\justify
+La última sección de la plantilla constará de mostrar el equipo ganador. Para ello se utilizará la etiqueta \textbf{t} para definir los tres casos que pueden ocurrir, que son los siguientes:
+
+\begin{itemize}
+
+    \item \textbf{Victoria del equipo local}: Primera etiqueta \textbf{t}, utilizada con el atributo \textbf{t-if} para definir una condición. En este caso, se mostrará el equipo local si ha marcado más goles que el equipo visitante.
+    \item \textbf{Victoria del equipo visitante}: Segunda etiqueta \textbf{t}, utilizada con el atributo \textbf{t-elif} para definir otra condición como si fuese un bloque if anidado. En este caso, se mostrará el equipo visitante si ha marcado más goles que el equipo local.
+    \item \textbf{Empate}: Tercera etiqueta \textbf{t}, utilizada con el atributo \textbf{t-else} para definir la última condición. En este caso, se mostrará el empate si no se ha cumplido ninguna de las condiciones anteriores.
+
+\end{itemize}
+
+\newpage
+
+\justify
+La última sección de la plantilla quedaría de la siguiente manera:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/225.png}
+
+\end{figure}
+
+\justify
+Ya completada la estructura de la plantilla, se debe realizar la configuración del informe en sí.
+
+\newpage
+
+\justify
+Se deben de definir los siguientes atributos:
+
+\begin{itemize}
+
+    \item \textbf{name}: Nombre del informe.
+    \item \textbf{model}: Modelo al que se aplica el informe.
+    \item \textbf{report\_type}: Tipo de informe. En este caso una plantilla QWeb que se exportará a PDF.
+    \item \textbf{report\_name}: Nombre del informe.
+    \item \textbf{report\_file}: Archivo del informe.
+    \item \textbf{binding\_model\_id}: Modelo al que se aplica el informe.
+    \item \textbf{binding\_type}: Tipo de informe.
+
+\end{itemize}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=12cm]{images/227.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Ahora que el informe y su configuración están terminados, se debe añadir el archivo \textbf{liga\_partido\_report.xml} al campo \textbf{data} del archivo \textbf{\_\_manifest\_\_.py}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/228.png}
+
+\end{figure}
+
+\justify
+Una vez terminada la configuración del informe, se debe de copiar el módulo al contenedor de Odoo para que esta modificación se vea reflejada y para ello se debe de ejecutar el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_módulo> <nombre\_contenedor>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/226.png}
+
+\end{figure}
+
+\justify
+Ya teniendo el módulo copiado en el contenedor de Odoo, se debe actualizar el módulo en el panel de Aplicaciones de Odoo y ahora al abrir un partido estará disponible la opción llamada \textbf{Informe del partido}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=12cm]{images/229.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Una vez seleccionada la opción \textbf{Informe del partido}, se descargará el informe en formato PDF.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/230.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+\subsection{Wizard para crear partidos}
+
+\justify
+El quinto apartado de esta actividad constará de la creación de un \textbf{Wizard} permita crear nuevos partidos introduciendo el \textbf{Equipo Local}, el \textbf{Equipo Visitante}, los \textbf{Goles} y el número de la \textbf{Jornada}.
+
+\justify
+Para realizar la modificación de este apartado se han creado dos archivos en el directorio \textbf{wizard} del módulo:
+
+\begin{itemize}
+
+    \item \textbf{liga\_partido\_wizard.py}: Archivo que contiene la lógica del wizard. Este archivo define los campos del wizard y el método para crear el partido. El modelo creado es temporal y solo se utiliza mientras el wizard esté activo, ya que hereda de la clase \textbf{models.TransientModel}.
+    \item \textbf{liga\_partido\_wizard.xml}: Archivo que contiene la vista del wizard. 
+
+\end{itemize}
+
+\justify
+El primer paso será crear el modelo temporal con los campos y la lógica del wizard \texttt{(wizard/liga\_partido\_wizard.py)}. Se debe definir tanto el nombre \textbf{(\_name)} como la descripción \textbf{(\_description)} del modelo. También se deben definir los siguientes campos:
+
+\begin{itemize}
+
+    \item \textbf{equipo\_casa}: Campo que almacena el equipo local.
+    \item \textbf{equipo\_fuera}: Campo que almacena el equipo visitante.
+    \item \textbf{goles\_casa}: Campo que almacena los goles del equipo local.
+    \item \textbf{goles\_fuera}: Campo que almacena los goles del equipo visitante.
+    \item \textbf{jornada}: Campo que almacena el número de la jornada.
+
+\end{itemize}
+
+\justify
+Las relaciones utilizadas son \textbf{many2one} ya que ese campo solo referencia a un solo equipo pero ese mismo equipo puede formar parte de otro partido.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/231.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+A continuación se debe definir el método para poder crear un partido (\textbf{add\_liga\_partido()}). El primer paso es referenciar el modelo de destino del wizard y como este wizard es para crear partidos, se debe referenciar el modelo \textbf{liga.partido}.
+
+\justify
+Posteriormente se debe recorrer el wizard ya que se hace referencia a todo el modelo y por cada elemento del mismo (aunque solo hay un elemento) se comprobará que los equipos sean diferentes y que no haya valores negativos en los goles.
+
+\justify
+Si se cumplen estas dos condiciones se creará un objeto del modelo \textbf{liga\_partido} y se añadirá a la base de datos.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/232.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Ya creado el modelo con sus campos y su lógica, se debe crear la vista del propio wizard \texttt{(wizard/liga\_partido\_wizard.xml)}
+
+\justify
+El primer paso sera definir la acción principal de la vista que será abrir el modelo \textbf{liga.partido.wizard} y muestra sus vistas. Se deben de definir los siguientes campos:
+
+\begin{itemize}
+
+    \item \textbf{name}: Título visible de la vista.
+    \item \textbf{res\_model}: Modelo al que se refiere la acción.
+    \item \textbf{view\_mode}: Tipo de vistas que se mostrarán: form \texttt{(formulario)}.
+    \item \textbf{target}: Tiene valor \textbf{new} ya que el wizard se mostrará en un modal.
+
+\end{itemize}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/233.png}
+
+\end{figure}
+
+\justify
+Una vez definida la acción, se añadirá el menú para poder acceder al wizard.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/234.png}
+
+\end{figure}
+
+\justify
+Por último, explicará la única vista que se ha creado para el wizard que es la vista de tipo \textbf{form}.
+
+\justify
+La vista se compone de cuatro secciones principales:
+
+\begin{itemize}
+
+    \item \textbf{Primer Grupo}: Inputs para añadir el equipo local y sus goles marcados.
+    \item \textbf{Segundo Grupo}: Inputs para añadir el equipo visitante y sus goles marcados.
+    \item \textbf{Tercer Grupo}: Input para añadir el número de la jornada.
+    \item \textbf{Footer}: Botones para crear el partido o cancelar la operación.
+
+\end{itemize}
+
+\newpage
+
+\justify
+La vista de tipo formulario quedaría de la siguiente manera:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=13cm]{images/235.png}
+
+\end{figure}
+
+\justify
+También se debe añadir el campo \textbf{jornada} al modelo del partido.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=8cm]{images/238.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Una vez añadido el campo \textbf{Jornada} al modelo del partido, se debe añadir la vista del wizard al archivo \textbf{\_\_manifest\_\_.py}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/241.png}
+
+\end{figure}
+
+\justify
+Para poder probar el wizard creado en este apartado, primer se debe copiar el módulo al contenedor de Odoo ejecutando el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_módulo> <contenedor\_odoo>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/236.png}
+
+\end{figure}
+
+\justify
+Una vez copiado el módulo al contenedor de Odoo, se debe de \textbf{Actualizar la lista de aplicaciones} de Odoo con el \textbf{Modo Desarrollador} activado y una vez en la interfaz del módulo, ya aparecerá la nueva opción en el menú superior de la vista para poder \textbf{Crear un partido}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/237.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Si se pulsa sobre la opción \textbf{Crear partido} del menú de la parte superior de la interfaz del módulo, se mostrará en una ventana modal el formulario creado anteriormente. Una vez introducidos los datos, se debe de pulsar sobre el botón lila de \textbf{Crear Partido} para crear el partido.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/239.png}
+
+\end{figure}
+
+\justify
+Una vez creado el partido, se mostrará en la vista de partidos.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/240.png}
+
+\end{figure}
+
+\newpage
+
+\subsection{Vista Graph para goles de equipos locales}
+
+\justify
+El sexto apartado de esta actividad constará de añadir una vista de tipo \textbf{Graph} en la vista de partidos que muestre los goles marcados por los equipos que han juagdo de local.
+
+\justify
+El archivo a modificar será el archivo \textbf{views/liga\_partido.xml} y el primer paso será añadir la vista de tipo \textbf{Graph} al campo con name \textbf{view\_mode} en la acción del módulo.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/242.png}
+
+\end{figure}
+
+\justify
+Una vez añadido el tipo de vista, se debe definir la estructura de la vista en la que el equipo es el dato a representar en el eje X y los goles marcados por el equipo jugando de local es el dato a representar en el eje Y.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/243.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Para probar esta última vista, se debe de copiar el módulo al contenedor de Odoo ejecutando el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_módulo> <contenedor\_odoo>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/244.png}
+
+\end{figure}
+
+\justify
+Ya teniendo el módulo copiado en el contenedor de Odoo, se debe de \textbf{Actualizar la lista de aplicaciones} de Odoo teniendo el \textbf{Modo Desarrollador} activado. Se han creado varios partidos para mostrar datos en la gráfica.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/245.png}
+
+\end{figure}
+
+\justify
+Así se verían los datos en la gráfica de barras:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/246.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Así se verían los datos en la gráfica de líneas:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/247.png}
+
+\end{figure}
+
+\justify
+Así se verían los datos en la gráfica circular:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/248.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+\section{ACTIVIDAD 2}
+
+\justify
+Para esta actividad se ha realizado un vídeo que abarca los siguientes apartados:
+
+\begin{itemize}
+
+    \item Explicación de la API.
+    \item Instalación del módulo en Odoo.
+    \item Pruebas en Postman.
+
+\end{itemize}
+
+\justify
+El vídeo lo puedes encontrar en el directorio \textbf{ACTIVIDAD 2} del directorio \textbf{ACTIVIDADES} del repositorio entregado.
+
+\newpage
+
+\justify
+\section{ACTIVIDAD 3}
+
+\justify
+El primer paso para esta actividad será crear el bot de Telegram que escuchará las órdenes enviadas por el usuario y el mismo bot será el encargado de devolver la respuesta consumiendo la API-REST mencionada en la actividad anterior. Para ello el primer paso será iniciar un nuevo chat con el bot \textbf{@BotFather} con el comando \texttt{/start}.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/301.png}
+
+\end{figure}
+
+\justify
+Una vez iniciada la conversación, se debe utilizar el comando \texttt{/newbot} para comenzar el proceso de creación del bot. Una vez ejecutado el comando anterior, se deberá indicar el nombre y el usuario del bot siguiendo las instrucciones recibidas. Posteriormente se podrá acceder al chat con el bot recién creado con el enlace proporcionado y al token que se indica en el mensaje se debe de guardar para su posterior uso.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/302.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Una vez creado el bot, se debe de crear la aplicación en Python para manejar las órdenes enviadas por el usuario y para ello se creará un nuevo archivo de Python (en este caso \textbf{bot\_socios.py}). Lo primero que se hará en este archivo será importar los módulos necesarios para crear la aplicación y también se definen las siguientes constantes:
+
+\begin{itemize}
+
+    \item \textbf{TOKEN}: Token de acceso al bot (recuperado de BotFather).
+    \item \textbf{ODOO\_URL}: URL base en la que escucha la API.
+    
+\end{itemize}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/303.png}
+
+\end{figure}
+
+\justify
+El siguiente paso será definir una función que se encargue de formatear las órdenes enviadas por el usuario y para ello se utiliza el método \textbf{re.findall}, que buscará una expresión regular en la orden enviada por el usuario de la siguiente manera:
+
+\begin{itemize}
+
+    \item \textbf{\texttt{(\textbackslash w+)}}: Busca una palabra. En este caso se utiliza para encontrar la instrucción (Crear, Eliminar, etc).
+    \item \textbf{\texttt{\textbackslash s*=\textbackslash s*}}: Busca el signo de igual, permitiendo espacios opcionales alrededor.
+    \item \textbf{\texttt{"([{\textasciicircum}"]+)"}}: Busca cualquier carácter dentro de unas comillas dobles (el valor).
+    
+\end{itemize}
+
+\justify
+Con esta función se consigue convertir la instrucción enviada por el usuario (texto plano) en un diccionario en el que se almacena cada campo y su valor.
+
+\newpage
+
+\justify
+La función \textbf{parsear\_orden} quedaría de la siguiente manera:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/304.png}
+
+\end{figure}
+
+\justify
+Una vez definida la función para convertir la orden enviada por el usuario en un diccionario, se debe crear la función que se encargue de manejar los mensajes recibidos por el bot. Este método estará dividido en dos partes.
+
+\justify
+La primera de ellas consta de separar la orden (\textbf{Crear, Modificar, Consultar, Borrar}) del resto del mensaje, que serían los parámetros. Si la orden no se encuentra en la lista de órdenes válidas, se enviará un mensaje de que la orden recibida no es soportada y en el caso de que si sea válida, se llamará a la función para parsear la orden y se pasará a minúscula para que sea no sea Case Sensitive. 
+
+\newpage
+
+\justify
+Así quedaría esta primera parte de la función \textbf{manejar\_mensaje}:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/305.png}
+
+\end{figure}
+
+\justify
+La segunda parte de la función consta de un bloque try-except que se encargará de manejar los errores que puedan aparecer durante la comunicación con la API. En este bloque se definen cuatro casos, uno para cada orden válida y en cada uno de ellos se hace su correspondiente solicitud a la API. 
+
+\justify
+Una vez se haya obteneido la respuesta por parte de la API, se devovlerá mediante un mensaje que se mostrará en el chat con el bot de Telegram creado anteriormente.
+
+\newpage
+
+\justify
+Así quedaría la segunda parte de la función \textbf{manejar\_mensaje}:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/306.png}
+
+\end{figure}
+
+\justify
+Por último, se debe de crear la función principal que se encargue de iniciar el bot y para ello se crea la función \textbf{main}. En esta función se crea la aplicación del bot con el token y se registra el controlador para procesar todos los mensajes de texto. Finalmente, se inicia el bot para que se quede escuhando mensajes:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/307.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+El proceso completo sería el siguiente:
+
+\begin{enumerate}
+
+    \item El usuario manda una orden con el formato correcto a través del chat con el bot de Telegram.
+    \item La aplicación creada en esta actividad recibe la orden y la parsea.
+    \item Ya conociendo la orden y sus parámetros, se realiza la correspondiente solicitud a la API dependiendo de la orden recibida.
+    \item Finalmente, se muestra la respuesta obtenida por parte de la API en el chat del bot.
+
+\end{enumerate}
+
+\justify
+Ahora simplemente se probará la aplicación creada en esta actividad y para ello se debe de ejecutar el archivo de Python creado en esta actividad y se mandarán órdenes para comprobar que todo funciona correctamente:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/308.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+\section{ACTIVIDAD 4}
+
+\justify
+El primer paso para realizar esta actividad es crear un nuevo módulo con \textbf{Odoo Scaffold}, ya que no se partirá del módulo de generación de código de barras pero si que el código estará basado en él. Para crear el nuevo módulo se ejecutará el siguiente comando el la terminal: \newline
+
+\centering
+\texttt{docker exec -it <contenedor\_odoo> odoo scaffold <nombre\_directorio><ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/401.png}
+
+\end{figure}
+
+\justify
+Una vez creado el módulo, se debe de darle permisos totales ejecutando el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker exec -it <contenedor\_odoo> chmod -R 777 <directorio\_módulo>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/402.png}
+
+\end{figure}
+
+\justify
+Por último, antes de empezar a trabajar, se debe de mover el módulo desde el contenedor de Odoo al equipo local y para ello se ejecutará el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <contenedor\_odoo>:<ruta\_modulo> <ruta\_destino>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/403.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Para crear el WebController, el archivo a modificar es \texttt{controllers/controllers.py} y lo primero que se debe de realizar s definir la ruta definiendo los siguientes parámetros:
+
+\begin{itemize}
+
+    \item \textbf{Ruta}: Ruta en la que se expone el WebController.
+    \item \textbf{Auth}: Con valor \textbf{public} para permitir el acceso sin autenticación.
+    \item \textbf{Cors}: Se pone \textbf{*} para permitir el acceso desde cualquier origen.
+    \item \textbf{Type}: se debe definir en \textbf{http} para que devuelva una respuesta HTTP.
+
+\end{itemize}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/404.png}
+
+\end{figure}
+
+\justify
+A continuación se define la función que se encarga de generar y devolver la imagen y para ello el primer paso es generar la imagen utilizando los parámetros para definir el tamaño de la imagen. Una vez creada la imagen, se recorren sus filas y sus columnas y para cada posición se genera un pixel de color aleatorio y se añade a la lista.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/405.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+Ya generados todos los píxeles y añadidos a la lista, se asignarán a la imagen. Hecho esto, se creará un flujo de memoria y se guardará la imagen en él y por último se devolverá una vista simple en HTML para mostrar la imagen generada.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/406.png}
+
+\end{figure}
+
+\justify
+El último cambio que se debe realizar es una modificación en el archivo \textbf{\_\_manifest\_\_.py} debido a que se han eliminado los directorios \textbf{demo}, \textbf{security} y \textbf{views}, así que se deben eliminar las referencias a esos directorios y sus archivos. También se deebe de añadir la librería \textbf{Pillow} a la lista de dependencias.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/407.png}
+
+\end{figure}
+
+\newpage
+
+\justify
+El primer paso para probar el WebController es mover de vuelta el módulo al contenedor de Odoo y para ello se ejecutará el siguiente comando en la terminal: \newline
+
+\centering
+\texttt{docker cp <ruta\_modulo> <contenedor\_odoo>:<ruta\_addons>}
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/408.png}
+
+\end{figure}
+
+\justify
+El siguiente paso es volver al \textbf{Panel de Aplicaciones de Odoo} con el \textbf{Modo Desarrollador} activado y \textbf{Actualizar la Lista de Aplicaciones}. Una vez hecho se deben de eliminar los filtros y se debe de buscar el módulo. Una vez encontrado se debe de pulsar en el botón lila de \textbf{Activar} para activar el módulo.
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=\textwidth]{images/409.png}
+
+\end{figure}
+
+\justify
+Por último, se debe de acceder a la ruta definida en el WebController para comprobar que todo funciona correctamente:
+
+\begin{figure}[h]
+
+    \centering
+    \includegraphics[width=10cm]{images/410.png}
+
+\end{figure}
+
+\end{document}

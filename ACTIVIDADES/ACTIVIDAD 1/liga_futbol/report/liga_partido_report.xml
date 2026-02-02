@@ -1,0 +1,125 @@
+<?xml version = "1.0" encoding = "utf-8"?>
+<odoo>
+
+    <!-- Plantilla para el informe -->
+    <template id = "report_partido_view">
+
+        <t t-call = "web.html_container">
+
+            <t t-foreach = "docs" t-as = "doc">
+
+                <t t-call = "web.internal_layout">
+
+                    <div class = "page">
+                        
+                        <!-- Título -->
+                        <h2 style = "text-align: center;">Informe de Partido</h2>
+                        
+                        <hr/>
+                        
+                        <!-- Información del equipo local -->
+                        <h3>Equipo Local</h3>
+
+                        <p>
+
+                            <strong>Nombre:</strong>
+                            <span t-field = "doc.equipo_casa"/>
+
+                        </p>
+
+                        <p>
+
+                            <strong>Goles marcados:</strong>
+                            <span t-field = "doc.goles_casa"/>
+
+                        </p>
+                        
+                        <br/>
+                        
+                        <!-- Información del equipo visitante -->
+                        <h3>Equipo Visitante</h3>
+
+                        <p>
+
+                            <strong>Nombre:</strong>
+                            <span t-field = "doc.equipo_fuera"/>
+
+                        </p>
+
+                        <p>
+
+                            <strong>Goles marcados:</strong>
+                            <span t-field = "doc.goles_fuera"/>
+
+                        </p>
+                        
+                        <hr/>
+                        
+                        <!-- Resultado del partido -->
+                        <h3>Resultado</h3>
+
+                        <p style = "font-size: 18px;">
+
+                            <strong>
+
+                                <span t-field = "doc.equipo_casa"/> 
+                                <span t-field = "doc.goles_casa"/>
+                                -
+                                <span t-field = "doc.goles_fuera"/>
+                                <span t-field = "doc.equipo_fuera"/>
+
+                            </strong>
+
+                        </p>
+                        
+                        <!-- Ganador o empate -->
+                        <p style = "font-size: 16px;">
+
+                            <t t-if = "doc.goles_casa &gt; doc.goles_fuera">
+
+                                <strong>Victoria del equipo local: </strong>
+                                <span t-field = "doc.equipo_casa"/>
+
+                            </t>
+
+                            <t t-elif = "doc.goles_casa &lt; doc.goles_fuera">
+
+                                <strong>Victoria del equipo visitante: </strong>
+                                <span t-field = "doc.equipo_fuera"/>
+
+                            </t>
+
+                            <t t-else = "">
+
+                                <strong>El partido terminó en empate</strong>
+
+                            </t>
+
+                        </p>
+                        
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+    <!-- Configuración del informe -->
+    <record id = "report_partido" model = "ir.actions.report">
+
+        <field name = "name">Informe del partido</field>
+        <field name = "model">liga.partido</field>
+        <field name = "report_type">qweb-pdf</field>
+        <field name = "report_name">liga_futbol.report_partido_view</field>
+        <field name = "report_file">liga_futbol.report_partido_view</field>
+        <field name = "binding_model_id" ref = "model_liga_partido"/>
+        <field name = "binding_type">report</field>
+
+    </record>
+
+</odoo>
+
+
